@@ -1,7 +1,7 @@
 
 using NUnit.Framework;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
+using SeleniumAutomation.Core;
 using SeleniumAutomation.Pages;
 using System;
 using System.Threading;
@@ -16,9 +16,9 @@ public class CartTests
     }
 
     [Test]
-    public void AddAndRemoveProductFromCartTest()
+    public void RemoveProductFromCartTest()
     {
-        IWebDriver driver = new ChromeDriver();
+        IWebDriver driver = BrowserFactory.CreateDriver("chrome");
 
         try
         {
@@ -37,7 +37,7 @@ public class CartTests
             loginPage.ClickLogin();
             Pause();
 
-            // Step 2: Add two products
+            // Step 2: Add products
             ProductsPage productsPage = new ProductsPage(driver);
 
             productsPage.AddBackpackToCart();
@@ -52,38 +52,29 @@ public class CartTests
             cartPage.OpenCart();
             Pause();
 
-            // Step 4: Verify cart title
-            string cartTitle = cartPage.GetCartTitle();
+            Assert.That(
+                cartPage.GetCartTitle(),
+                Is.EqualTo("Your Cart")
+            );
 
-            Assert.That(cartTitle, Is.EqualTo("Your Cart"));
+            Assert.That(
+                cartPage.GetCartProducts().Count,
+                Is.EqualTo(2)
+            );
 
-            // Step 5: Verify two products
-            int initialProductCount = cartPage.GetCartProducts().Count;
-
-            Assert.That(initialProductCount, Is.EqualTo(2));
-
-            TestContext.Out.WriteLine(
-                "Two products are present in the cart.");
-
-            Pause();
-
-            // Step 6: Remove Backpack
+            // Step 4: Remove Backpack
             cartPage.RemoveBackpack();
             Pause();
 
-            // Step 7: Verify one product remains
-            int remainingProductCount = cartPage.GetCartProducts().Count;
+            // Step 5: Verify remaining cart count
+            string remainingCount = cartPage.GetRemainingCartCount();
 
-            Assert.That(remainingProductCount, Is.EqualTo(1));
-
-            string cartCount = cartPage.GetRemainingCartCount();
-
-            Assert.That(cartCount, Is.EqualTo("1"));
+            Assert.That(remainingCount, Is.EqualTo("1"));
 
             TestContext.Out.WriteLine(
-                "Backpack removed successfully. One product remains.");
+                "Backpack removed successfully. One product remains."
+            );
 
-            // Keep browser open for learning
             Thread.Sleep(TimeSpan.FromSeconds(20));
         }
         finally

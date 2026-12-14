@@ -1,7 +1,7 @@
 
 using NUnit.Framework;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
+using SeleniumAutomation.Core;
 using SeleniumAutomation.Pages;
 using System;
 using System.Threading;
@@ -16,13 +16,13 @@ public class CheckoutTests
     }
 
     [Test]
-    public void CompleteShoppingCheckoutTest()
+    public void CompleteCheckoutTest()
     {
-        IWebDriver driver = new ChromeDriver();
+        IWebDriver driver = BrowserFactory.CreateDriver("chrome");
 
         try
         {
-            // 1. Login
+            // Step 1: Login
             LoginPage loginPage = new LoginPage(driver);
 
             loginPage.Open();
@@ -37,7 +37,7 @@ public class CheckoutTests
             loginPage.ClickLogin();
             Pause();
 
-            // 2. Add products
+            // Step 2: Add products to cart
             ProductsPage productsPage = new ProductsPage(driver);
 
             productsPage.AddBackpackToCart();
@@ -46,23 +46,25 @@ public class CheckoutTests
             productsPage.AddBikeLightToCart();
             Pause();
 
-            // 3. Open cart
+            string cartCount = productsPage.GetCartCount();
+
+            Assert.That(cartCount, Is.EqualTo("2"));
+
+            // Step 3: Open cart
             CartPage cartPage = new CartPage(driver);
 
             cartPage.OpenCart();
             Pause();
 
-            Assert.That(
-                cartPage.GetCartProducts().Count,
-                Is.EqualTo(2));
+            Assert.That(cartPage.GetCartProducts().Count, Is.EqualTo(2));
 
-            // 4. Open checkout
+            // Step 4: Start checkout
             CheckoutPage checkoutPage = new CheckoutPage(driver);
 
             checkoutPage.ClickCheckout();
             Pause();
 
-            // 5. Enter customer details
+            // Step 5: Enter customer details
             checkoutPage.EnterFirstName("Rohan");
             Pause();
 
@@ -75,33 +77,35 @@ public class CheckoutTests
             checkoutPage.ClickContinue();
             Pause();
 
-            // 6. Verify checkout overview
+            // Step 6: Verify checkout overview
             string checkoutTitle = checkoutPage.GetCheckoutTitle();
 
             Assert.That(
                 checkoutTitle,
-                Is.EqualTo("Checkout: Overview"));
+                Is.EqualTo("Checkout: Overview")
+            );
 
-            // 7. Finish order
+            // Step 7: Finish order
             checkoutPage.ClickFinish();
             Pause();
 
-            // 8. Verify successful order
-            string successMessage =
-                checkoutPage.GetSuccessMessage();
+            string successMessage = checkoutPage.GetSuccessMessage();
 
             Assert.That(
                 successMessage,
-                Is.EqualTo("Thank you for your order!"));
+                Is.EqualTo("Thank you for your order!")
+            );
 
             TestContext.Out.WriteLine(
-                "Shopping checkout completed successfully!");
+                "Checkout completed successfully!"
+            );
 
-            // Keep browser open for observation
+            // Keep browser open for learning
             Thread.Sleep(TimeSpan.FromSeconds(20));
         }
         finally
         {
+            // Close browser
             driver.Quit();
         }
     }

@@ -1,9 +1,11 @@
 
 using NUnit.Framework;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
+using SeleniumAutomation.Core;
 using SeleniumAutomation.Pages;
+using System;
+using System.Threading;
 
 namespace SeleniumAutomation;
 
@@ -12,7 +14,7 @@ public class LoginTests
     [Test]
     public void ValidLoginTest()
     {
-        IWebDriver driver = new ChromeDriver();
+        IWebDriver driver = BrowserFactory.CreateDriver("chrome");
 
         try
         {
@@ -64,12 +66,14 @@ public class LoginTests
             Assert.That(
                 cartProduct,
                 Is.EqualTo("Sauce Labs Backpack"));
-            Thread.Sleep(TimeSpan.FromSeconds(30));
 
+            TestContext.Out.WriteLine(
+                "Valid login and cart verification successful.");
+
+            Thread.Sleep(TimeSpan.FromSeconds(30));
         }
         finally
         {
-            // Close browser
             driver.Quit();
         }
     }
@@ -77,7 +81,7 @@ public class LoginTests
     [Test]
     public void InvalidLoginTest()
     {
-        IWebDriver driver = new ChromeDriver();
+        IWebDriver driver = BrowserFactory.CreateDriver("chrome");
 
         try
         {
@@ -103,12 +107,12 @@ public class LoginTests
             Assert.That(
                 errorMessage,
                 Is.EqualTo(
-                    "Epic sadface: Username and password do not match any user in this service")); 
+                    "Epic sadface: Username and password do not match any user in this service"));
+
             Thread.Sleep(TimeSpan.FromSeconds(30));
         }
         finally
         {
-            // Close browser
             driver.Quit();
         }
     }
