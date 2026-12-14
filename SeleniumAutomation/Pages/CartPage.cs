@@ -1,35 +1,22 @@
 
 using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using System;
 
 namespace SeleniumAutomation.Pages;
 
-public class CartPage
+public class CartPage : BasePage
 {
-    private readonly IWebDriver driver;
-    private readonly WebDriverWait wait;
-
-    public CartPage(IWebDriver driver)
+    public CartPage(IWebDriver driver) : base(driver)
     {
-        this.driver = driver;
-        wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
     }
 
     public void OpenCart()
     {
-        IWebElement cartLink = wait.Until(
-            d => d.FindElement(By.ClassName("shopping_cart_link")));
-
-        cartLink.Click();
+        Click(By.ClassName("shopping_cart_link"));
     }
 
     public string GetCartTitle()
     {
-        IWebElement title = wait.Until(
-            d => d.FindElement(By.ClassName("title")));
-
-        return title.Text;
+        return GetText(By.ClassName("title"));
     }
 
     public IReadOnlyCollection<IWebElement> GetCartProducts()
@@ -43,16 +30,12 @@ public class CartPage
 
     public void RemoveBackpack()
     {
-        IWebElement removeButton = wait.Until(
-            d => d.FindElement(By.Id("remove-sauce-labs-backpack")));
-
-        removeButton.Click();
+        Click(By.Id("remove-sauce-labs-backpack"));
     }
 
     public string GetRemainingCartCount()
     {
-        var badges = driver.FindElements(
-            By.ClassName("shopping_cart_badge"));
+        var badges = FindAll(By.ClassName("shopping_cart_badge"));
 
         return badges.Count > 0 ? badges.First().Text : "0";
     }

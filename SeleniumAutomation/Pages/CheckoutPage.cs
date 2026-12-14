@@ -1,68 +1,51 @@
 
 using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using System;
 
 namespace SeleniumAutomation.Pages;
 
-public class CheckoutPage
+public class CheckoutPage : BasePage
 {
-    private readonly IWebDriver driver;
-    private readonly WebDriverWait wait;
-
-    public CheckoutPage(IWebDriver driver)
+    public CheckoutPage(IWebDriver driver) : base(driver)
     {
-        this.driver = driver;
-        wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
     }
 
     public void ClickCheckout()
     {
-        IWebElement checkoutButton = wait.Until(
-            d => d.FindElement(By.Id("checkout")));
-
-        checkoutButton.Click();
+        Click(By.Id("checkout"));
     }
 
     public void EnterFirstName(string firstName)
     {
-        wait.Until(d => d.FindElement(By.Id("first-name")))
-            .SendKeys(firstName);
+        Type(By.Id("first-name"), firstName);
     }
 
     public void EnterLastName(string lastName)
     {
-        wait.Until(d => d.FindElement(By.Id("last-name")))
-            .SendKeys(lastName);
+        Type(By.Id("last-name"), lastName);
     }
 
     public void EnterPostalCode(string postalCode)
     {
-        wait.Until(d => d.FindElement(By.Id("postal-code")))
-            .SendKeys(postalCode);
+        Type(By.Id("postal-code"), postalCode);
     }
 
     public void ClickContinue()
     {
-        wait.Until(d => d.FindElement(By.Id("continue")))
-            .Click();
+        Click(By.Id("continue"));
     }
 
     public string GetCheckoutTitle()
     {
-        return wait.Until(
-            d => d.FindElement(By.ClassName("title"))).Text;
+        return GetText(By.ClassName("title"));
     }
 
     public void ClickFinish()
     {
-        wait.Until(d => d.FindElement(By.Id("finish")))
-            .Click();
+        Click(By.Id("finish"));
     }
 
     public string GetSuccessMessage()
     {
-        return wait.Until(
-            d => d.FindElement(By.ClassName("complete-header"))).Text;
+        return GetText(By.ClassName("complete-header"));
     }
 }
